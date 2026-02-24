@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+        .calculator {
+            background-color: #2d3e50;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .display {
+            background-color: #1e2b38;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            text-align: right;
+            word-wrap: break-word;
+            min-height: 80px;
+            border: none;
+            width: 100%;
+            outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        button {
+            background-color: #3a4e62;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5em;
+            font-weight: 500;
+            padding: 20px 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #1e2b38;
+        }
+        button:hover {
+            background-color: #4a627a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #1e2b38;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1e2b38;
+        }
+        .operator {
+            background-color: #f39c12;
+            box-shadow: 0 4px 0 #b96b0a;
+        }
+        .operator:hover {
+            background-color: #e67e22;
+            box-shadow: 0 6px 0 #b96b0a;
+        }
+        .equals {
+            background-color: #27ae60;
+            grid-column: span 2;
+            box-shadow: 0 4px 0 #1e7b4c;
+        }
+        .equals:hover {
+            background-color: #2ecc71;
+            box-shadow: 0 6px 0 #1e7b4c;
+        }
+        .clear {
+            background-color: #e74c3c;
+            box-shadow: 0 4px 0 #a8231a;
+        }
+        .clear:hover {
+            background-color: #c0392b;
+            box-shadow: 0 6px 0 #a8231a;
+        }
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <input type="text" class="display" id="display" readonly value="0">
+        <div class="buttons">
+            <button onclick="clearDisplay()" class="clear">C</button>
+            <button onclick="appendNumber('/')" class="operator">/</button>
+            <button onclick="appendNumber('*')" class="operator">×</button>
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button onclick="appendNumber('-')" class="operator">−</button>
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button onclick="appendNumber('+')" class="operator">+</button>
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="calculate()" class="equals">=</button>
+            <button onclick="appendNumber('0')" class="zero">0</button>
+            <button onclick="appendDecimal()">.</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentOperand = '';
+        let previousOperand = '';
+        let operation = null;
+
+        // Update the display with the current operand or '0' if empty
+        function updateDisplay() {
+            display.value = currentOperand || '0';
+        }
+
+        // Append a number to the current operand
+        function appendNumber(number) {
+            // If the display shows '0' or we just started, replace with number (except for operators)
+            if (number.match(/[0-9.]/)) {
+                if (currentOperand === '0' && number !== '.') {
+                    currentOperand = number;
+                } else {
+                    currentOperand += number;
+                }
+            } else {
+                // Handle operators
+                if (currentOperand === '' && previousOperand === '') return; // No input yet
+                if (currentOperand !== '') {
+                    // If there's already an operator and a previous operand, compute first (optional)
+                    if (operation !== null && previousOperand !== '') {
+                        calculate();
+                    }
+                    previousOperand = currentOperand;
+                    currentOperand = '';
+                }
+                operation = number;
+            }
+            updateDisplay();
+        }
+
+        // Handle decimal point
+        function appendDecimal() {
+            if (!currentOperand.includes('.')) {
+                currentOperand = currentOperand === '' ? '0.' : currentOperand + '.';
+                updateDisplay();
+            }
+        }
+
+        // Perform calculation
+        function calculate() {
+            if (operation === null || previousOperand === '' || currentOperand === '') return;
+
+            let prev = parseFloat(previousOperand);
+            let curr = parseFloat(currentOperand);
+            let result;
+
+            switch (operation) {
+                case '+':
+                    result = prev + curr;
+                    break;
+                case '-':
+                    result = prev - curr;
+                    break;
+                case '*':
+                    result = prev * curr;
+                    break;
+                case '/':
+                    if (curr === 0) {
+                        result = 'Error';
+                    } else {
+                        result = prev / curr;
+                    }
+                    break;
+                default:
+                    return;
+            }
+
+            // Reset state
+            currentOperand = result.toString();
+            operation = null;
+            previousOperand = '';
+            updateDisplay();
+        }
+
+        // Clear everything
+        function clearDisplay() {
+            currentOperand = '';
+            previousOperand = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        // Handle keyboard input (optional bonus)
+        document.addEventListener('keydown', function(e) {
+            const key = e.key;
+            if (key >= '0' && key <= '9') {
+                appendNumber(key);
+            } else if (key === '.') {
+                appendDecimal();
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                // Convert * to × for display consistency, but operation uses *
+                if (key === '*') appendNumber('*');
+                else if (key === '/') appendNumber('/');
+                else appendNumber(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                // Simple backspace: remove last character
+                if (currentOperand.length > 0) {
+                    currentOperand = currentOperand.slice(0, -1);
+                    updateDisplay();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
